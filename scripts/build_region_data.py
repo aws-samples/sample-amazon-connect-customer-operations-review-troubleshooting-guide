@@ -178,8 +178,10 @@ def fetch(key, url, cache):
     path = os.path.join(cache, key + ext) if cache else None
     if path and os.path.exists(path):
         return open(path, "rb").read()
+    if not url.lower().startswith("https://"):
+        raise ValueError("refusing to fetch non-https URL: %r" % url)
     req = urllib.request.Request(url, headers={"User-Agent": "connect-region-readiness-builder"})
-    data = urllib.request.urlopen(req, timeout=60).read()
+    data = urllib.request.urlopen(req, timeout=60).read()  # nosec B310 - scheme validated to https above
     if path:
         open(path, "wb").write(data)
     return data
